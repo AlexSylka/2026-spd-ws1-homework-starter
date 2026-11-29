@@ -23,6 +23,26 @@ Next.js 16 app (tasks API + UI) on SQLite via `node:sqlite`. Node >= 22.13. Team
 - No secrets or `.env*` in commits; use `.env.example` for new variables.
 - No `CLAUDE.md` or `CLAUDE.local.md`. Personal settings go to `~/.claude/` and `.claude/settings.local.json`.
 
+## Commits
+Every commit of a traced change ends with trailers (last paragraph, one per line):
+- `Refs: <KEY>` — always, e.g. `Refs: TASK-7`. The branch is `<KEY>-<slug>`, the PR title starts with `<KEY>`.
+- `Assisted-by: <tool> (<model>)` — when an agent wrote or changed any part of the commit; omit for human-only commits.
+- `Evidence: docs/evidence/<KEY>/<slice>.md` — the file with commands, outputs, exit codes and the SHA they ran on.
+  Commit code first, run the checks, write the evidence with that SHA, commit only evidence after it.
+
+```text
+Reject fractional estimates
+
+estimateHours must be a whole number 1..40; the API answers 422 otherwise.
+
+Refs: TASK-7
+Assisted-by: Claude Code (claude-sonnet-4-5)
+Evidence: docs/evidence/TASK-7/whole-hours.md
+```
+
+One line: `git commit -m "Reject fractional estimates" --trailer "Refs: TASK-7" --trailer "Assisted-by: Claude Code (claude-sonnet-4-5)"`.
+Check with `git log -1 --format="%(trailers)"`. CI (`.github/workflows/trace-gate.yml`) fails a PR that breaks this.
+
 ## Harness
 - Path rules: `.claude/rules/`; skills: `.claude/skills/`; hooks and permissions: `.claude/settings.json`
 - Handoffs: if `docs/ai/handoffs/` has a note for your branch, read it first. Ending mid-task: write one from
